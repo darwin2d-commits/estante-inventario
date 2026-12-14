@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estante · Inventario</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="inventory.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al inventario</a>
+  <header><div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true" width="32" height="32" fill="currentColor">
+        <path d="M1 8 16 1l15 7-15 7zM1 12l15 7 15-7v5l-15 7-15-7zm0 9 15 7 15-7v4l-15 7-15-7z"/>
+      </svg>Estante
+    </div>
+    <nav aria-label="Inventario">
+      <button id="catalogTab" aria-current="page">Catálogo</button>
+      <button id="logTab">Movimientos</button>
+    </nav>
+    <div class="mode">
+      <span id="modeName">Datos ficticios</span>
+      <button id="switchMode">Mi inventario</button>
+    </div>
+  </div></header>
+
+  <main class="wrap" id="main">
+    <div class="heading">
+      <div>
+        <h1 id="title">Inventario</h1>
+        <p id="storage" role="status"></p>
+      </div>
+      <div class="actions">
+        <button id="download"><i data-icon="download"></i>Exportar CSV</button>
+        <button class="primary" id="create"><i data-icon="plus"></i>Nuevo producto</button>
+      </div>
+    </div>
+    <section class="stats" aria-label="Resumen general">
+      <div class="stat"><i data-icon="box"></i><div>Productos<strong id="count"></strong></div></div>
+      <div class="stat"><i data-icon="layers"></i><div>Unidades en stock<strong id="total"></strong></div></div>
+      <button class="stat" id="lowFilter" aria-pressed="false" title="Ver productos con stock bajo o agotados">
+        <i data-icon="alert"></i><span>Por reponer<strong id="low"></strong></span><i data-icon="arrow"></i>
+      </button>
+    </section>
+    <section class="panel" aria-labelledby="title">
+      <div class="filters">
+        <label class="search">
+          <i data-icon="search"></i>
+          <input type="search" id="query" placeholder="Buscar por nombre o código" aria-label="Buscar en la lista" maxlength="100">
+        </label>
+        <select aria-label="Filtrar por categoría" id="category"></select>
+        <select aria-label="Filtrar por estado" id="status">
+          <option value="">Todos los estados</option>
+          <option>Disponible</option><option>Stock bajo</option><option>Agotado</option>
+          <option>Por reponer</option>
+        </select>
+        <select aria-label="Filtrar por movimiento" id="kind" hidden>
+          <option value="">Todos los tipos</option>
+          <option value="in">Entradas</option><option value="out">Salidas</option>
+        </select>
+        <span id="results" aria-live="polite"></span>
+      </div>
+      <table aria-labelledby="title"><thead></thead><tbody></tbody></table>
+      <div id="emptyList" hidden>
+        <i data-icon="box"></i><strong id="emptyTitle"></strong>
+        <button id="clear">Limpiar filtros</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="productDialog" aria-labelledby="productTitle">
+    <form id="productForm">
+      <div class="dialogTitle">
+        <h2 id="productTitle">Nuevo producto</h2>
+        <button type="button" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+      </div>
+      <label>Nombre del producto<input name="name" autofocus maxlength="70" required placeholder="Ej. Libreta cuadriculada"></label>
+      <div class="pair">
+        <label>Código (SKU)<input name="sku" required maxlength="22" placeholder="LIB-001"></label>
+        <label>Categoría<input name="category" required maxlength="36" list="categories" placeholder="Cuadernos"></label>
+        <datalist id="categories"></datalist>
+      </div>
+      <div class="pair">
+        <label id="initial">Stock inicial<input name="initial" type="number" min="0" max="999999" required value="0"></label>
+        <label>Stock mínimo<input name="min" type="number" min="0" max="999999" required value="5"></label>
+      </div>
+      <small>Se marcará para reposición cuando el saldo llegue al mínimo o quede por debajo.</small>
+      <p role="alert"></p>
+      <div class="actions">
+        <button type="button" data-close>Cancelar</button>
+        <button type="submit" class="primary">Guardar producto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="movementDialog" aria-labelledby="movementTitle">
+    <form id="movementForm">
+      <div class="dialogTitle">
+        <h2 id="movementTitle">Registrar movimiento</h2>
+        <button type="button" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+      </div>
+      <strong id="item"></strong>
+      <fieldset class="pair">
+        <legend>Tipo de movimiento</legend>
+        <label><input type="radio" checked name="type" value="in">Entrada</label>
+        <label><input type="radio" name="type" value="out">Salida</label>
+      </fieldset>
+      <label>Cantidad<input name="qty" type="number" required min="1" max="999999" value="1" autofocus></label>
+      <output id="preview" aria-live="polite"></output>
+      <label>Motivo (opcional)<input name="note" maxlength="120" placeholder="Ej. Venta en tienda"></label>
+      <p role="alert"></p>
+      <div class="actions">
+        <button type="button" data-close>Cancelar</button>
+        <button type="submit" class="primary">Registrar</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
